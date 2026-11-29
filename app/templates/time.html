@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set tabela = 'time' %}
+{% block titulo %}{{ t.nome_fantasia or t.sigla }}{% endblock %}
+{% block conteudo %}
+<div class="placar">
+  <img class="brasao grande" src="/time/{{ t.id }}/brasao" alt="Brasão">
+  <h1>{{ t.nome_fantasia or t.sigla }} ({{ t.sigla }})</h1>
+</div>
+<p class="dica">Presidente: {{ t.presidente }} · {{ t.estado }} · fundado em {{ t.data_fundacao | tela }}</p>
+
+<div class="secao">
+  <h2>Elenco</h2>
+  <p class="dica">Tabela <code>elenco_time</code>: liga <code>time</code> e <code>jogador</code> (N:N), com a data de início no clube.</p>
+  <form class="barra" method="post" action="/time/{{ t.id }}/elenco">
+    <select name="id_jogador" required>
+      <option value="">— jogador —</option>
+      {% for j in jogadores %}<option value="{{ j.id }}">{{ j.nome }}</option>{% endfor %}
+    </select>
+    <input type="date" name="data_inicio" value="{{ hoje }}" required>
+    <button type="submit">Adicionar ao elenco</button>
+  </form>
+  {% if elenco %}
+  <table>
+    <thead><tr><th>Jogador</th><th>Posição</th><th>No clube desde</th><th></th></tr></thead>
+    <tbody>
+      {% for j in elenco %}
+      <tr>
+        <td>{{ j.nome }}</td><td>{{ j.posicao }}</td><td>{{ j.data_inicio | tela }}</td>
+        <td class="acoes">
+          <form method="post" action="/time/{{ t.id }}/elenco/{{ j.id }}/remover">
+            <button class="perigo pequeno" type="submit">Retirar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="dica">Nenhum jogador no elenco.</p>{% endif %}
+</div>
+{% endblock %}

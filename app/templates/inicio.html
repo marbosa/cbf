@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+<h1>Banco de dados do futebol brasileiro</h1>
+<p class="dica">Escolha uma tabela para pesquisar, cadastrar, alterar ou excluir registros.</p>
+<div class="cartoes">
+  {% for nome, titulo in menu %}
+    <a class="cartao" href="/{{ nome }}">{{ titulo }}</a>
+  {% endfor %}
+  <a class="cartao" href="/artilharia">Artilharia (view)</a>
+</div>
+{% endblock %}

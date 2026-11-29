@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% set tabela = 'artilharia' %}
+{% block titulo %}Artilharia{% endblock %}
+{% block conteudo %}
+<h1>Artilharia</h1>
+<p class="dica">Dados da view <code>vw_artilharia</code>: <code>SELECT * FROM vw_artilharia ORDER BY gols DESC</code></p>
+<table>
+  <thead><tr><th>#</th><th>Jogador</th><th>Time</th><th>Gols</th></tr></thead>
+  <tbody>
+    {% for l in linhas %}
+    <tr><td>{{ loop.index }}</td><td>{{ l.jogador }}</td><td>{{ l.time }}</td><td>{{ l.gols }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

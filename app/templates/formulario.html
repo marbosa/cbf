@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}{{ config.titulo }}{% endblock %}
+{% block conteudo %}
+<h1>{% if id_registro %}Editar {{ config.singular }} {{ id_registro }}{% else %}Cadastrar {{ config.singular }}{% endif %}</h1>
+
+<form class="formulario" method="post" enctype="multipart/form-data">
+  {% for campo in config.campos %}
+    {% set valor = valores.get(campo.nome, '') %}
+
+    {% if campo.tipo == 'sim_nao' %}
+      <label class="check">
+        <input type="checkbox" name="{{ campo.nome }}" {% if valor and valor != 'False' %}checked{% endif %}>
+        {{ campo.label }}
+      </label>
+
+    {% elif campo.tipo == 'arquivo' %}
+      <label>
+        <span>{{ campo.label }}{% if not id_registro %} <span class="obrigatorio">*</span>{% endif %}</span>
+        {% if id_registro %}
+          <img class="brasao grande" src="/time/{{ id_registro }}/brasao" alt="Brasão atual">
+          <span class="dica">Envie um arquivo só se quiser trocar.</span>
+        {% endif %}
+        <input type="file" name="{{ campo.nome }}" accept="image/*" {% if not id_registro %}required{% endif %}>
+      </label>
+
+    {% elif campo.tipo == 'fk' %}
+      <label>
+        <span>{{ campo.label }}{% if campo.obrigatorio %} <span class="obrigatorio">*</span>{% endif %}</span>
+        <select name="{{ campo.nome }}" {% if campo.obrigatorio %}required{% endif %}>
+          <option value="">— escolha —</option>
+          {% for op in opcoes[campo.nome] %}
+            <option value="{{ op.id }}" {% if valor|string == op.id|string %}selected{% endif %}>{{ op.nome }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+    {% else %}
+      <label>
+        <span>{{ campo.label }}{% if campo.obrigatorio %} <span class="obrigatorio">*</span>{% endif %}</span>
+        <input name="{{ campo.nome }}" value="{{ valor }}"
+          {% if campo.tipo == 'numero' %}type="number" step="1"
+          {% elif campo.tipo == 'decimal' %}type="number" step="0.01"
+          {% elif campo.tipo == 'data' %}type="date"
+          {% elif campo.tipo == 'data_hora' %}type="datetime-local"
+          {% elif campo.tipo == 'hora' %}type="time" step="1"
+          {% else %}type="text"{% endif %}
+          {% if campo.tamanho %}maxlength="{{ campo.tamanho }}"{% endif %}
+          {% if campo.obrigatorio %}required{% endif %}>
+      </label>
+    {% endif %}
+  {% endfor %}
+
+  <div class="rodape">
+    <button type="submit">Salvar</button>
+    <a class="botao secundario" href="/{{ tabela }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

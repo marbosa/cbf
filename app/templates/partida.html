@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% set tabela = 'partida' %}
+{% block titulo %}{{ p.nome }}{% endblock %}
+{% block conteudo %}
+<h1>{{ p.nome }}</h1>
+<p class="dica">{{ p.campeonato }} {{ p.edicao }} · {{ p.etapa_campeonato }} · {{ p.estadio }} · {{ p.data | tela }}</p>
+
+<div class="placar">
+  <img class="brasao grande" src="/time/{{ p.id_mandante }}/brasao" alt="">
+  <span>{{ p.mandante }}</span>
+  <span>×</span>
+  <span>{{ p.visitante }}</span>
+  <img class="brasao grande" src="/time/{{ p.id_visitante }}/brasao" alt="">
+</div>
+<p>Público: {{ p.publico | tela }} · Renda: {% if p.renda is not none %}R$ {{ p.renda }}{% endif %}</p>
+{% if p.descricao %}<p>{{ p.descricao }}</p>{% endif %}
+
+<div class="secao">
+  <h2>Equipe de arbitragem</h2>
+  <p class="dica">Tabela <code>escalacao_arbitragem</code>: liga <code>partida</code> e <code>oficial_arbitragem</code> (N:N), com a função de cada oficial.</p>
+  <form class="barra" method="post" action="/partida/{{ p.id }}/arbitragem">
+    <select name="id_oficial" required>
+      <option value="">— oficial —</option>
+      {% for o in oficiais %}<option value="{{ o.id }}">{{ o.nome }}</option>{% endfor %}
+    </select>
+    <input name="funcao" placeholder="Função (ex.: árbitro principal)" maxlength="30" required>
+    <button type="submit">Escalar</button>
+  </form>
+  {% if arbitragem %}
+  <table>
+    <thead><tr><th>Oficial</th><th>Categoria</th><th>Função</th><th></th></tr></thead>
+    <tbody>
+      {% for a in arbitragem %}
+      <tr>
+        <td>{{ a.nome }}</td><td>{{ a.categoria }}</td><td>{{ a.funcao }}</td>
+        <td class="acoes">
+          <form method="post" action="/partida/{{ p.id }}/arbitragem/{{ a.id }}/remover">
+            <button class="perigo pequeno" type="submit">Retirar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="dica">Nenhum oficial escalado.</p>{% endif %}
+</div>
+
+<div class="secao">
+  <h2>Gols</h2>
+  <p class="dica">Registrar gol usa a procedure <code>registrar_gol</code>, que confere se o jogador é de um dos dois times.</p>
+  <form class="barra" method="post" action="/partida/{{ p.id }}/gol">
+    <select name="id_jogador" required>
+      <option value="">— jogador —</option>
+      {% for j in jogadores %}<option value="{{ j.id }}">{{ j.sigla }} · {{ j.nome }}</option>{% endfor %}
+    </select>
+    <input type="time" name="minutagem" step="1" required title="Tempo de jogo: 01:05:00 = 65 minutos">
+    <input name="tipo_gol" placeholder="Tipo (Normal, Pênalti…)" maxlength="30">
+    <button type="submit">Registrar gol</button>
+  </form>
+  {% if gols %}
+  <table>
+    <thead><tr><th>Minuto</th><th>Jogador</th><th>Tipo</th></tr></thead>
+    <tbody>{% for g in gols %}<tr><td>{{ g.minutagem | tela }}</td><td>{{ g.jogador }}</td><td>{{ g.tipo_gol | tela }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="dica">Nenhum gol registrado.</p>{% endif %}
+</div>
+
+<div class="secao">
+  <h2>Faltas</h2>
+  {% if faltas %}
+  <table>
+    <thead><tr><th>Minuto</th><th>Jogador</th><th>Tipo</th><th>Cartão</th></tr></thead>
+    <tbody>{% for f in faltas %}<tr><td>{{ f.minutagem | tela }}</td><td>{{ f.jogador }}</td><td>{{ f.tipo_falta }}</td><td>{{ f.cartao | tela }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="dica">Nenhuma falta registrada.</p>{% endif %}
+</div>
+{% endblock %}

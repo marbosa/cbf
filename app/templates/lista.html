@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}{{ config.titulo }}{% endblock %}
+{% block conteudo %}
+<h1>{{ config.titulo }}</h1>
+
+<div class="barra">
+  <form method="get">
+    <input type="search" name="busca" value="{{ busca }}" placeholder="Pesquisar pelo nome…">
+    <button class="secundario" type="submit">Pesquisar</button>
+    {% if busca %}<a class="botao secundario" href="/{{ tabela }}">Limpar</a>{% endif %}
+  </form>
+  <a class="botao" href="/{{ tabela }}/novo">+ Cadastrar</a>
+</div>
+
+{% if registros %}
+<div class="rolagem">
+<table>
+  <thead>
+    <tr>
+      <th>id</th>
+      <th>Ações</th>
+      {% if tabela == 'time' %}<th>Brasão</th>{% endif %}
+      {% for coluna, titulo in config.colunas %}<th>{{ titulo }}</th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in registros %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td class="acoes">
+        {% if tabela == 'partida' %}
+          <a class="botao secundario pequeno" href="/partida/{{ r.id }}">Detalhes</a>
+        {% elif tabela == 'time' %}
+          <a class="botao secundario pequeno" href="/time/{{ r.id }}">Elenco</a>
+        {% endif %}
+        <a class="botao secundario pequeno" href="/{{ tabela }}/{{ r.id }}/editar">Editar</a>
+        <form method="post" action="/{{ tabela }}/{{ r.id }}/excluir"
+              onsubmit="return confirm('Excluir este registro?')">
+          <button class="perigo pequeno" type="submit">Excluir</button>
+        </form>
+      </td>
+      {% if tabela == 'time' %}<td><img class="brasao" src="/time/{{ r.id }}/brasao" alt=""></td>{% endif %}
+      {% for coluna, titulo in config.colunas %}<td>{{ r[coluna] | tela }}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="dica">Nenhum registro {% if busca %}encontrado para “{{ busca }}”{% else %}cadastrado ainda{% endif %}.</p>
+{% endif %}
+{% endblock %}

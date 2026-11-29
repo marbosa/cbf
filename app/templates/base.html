@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Futebol Brasileiro{% endblock %} · BD CBF</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+  <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+  <nav>
+    <a class="marca" href="/">⚽ BD do Futebol</a>
+    {% for nome, titulo in menu %}
+      <a class="item {% if tabela == nome %}ativo{% endif %}" href="/{{ nome }}">{{ titulo }}</a>
+    {% endfor %}
+    <a class="item {% if tabela == 'artilharia' %}ativo{% endif %}" href="/artilharia">Artilharia (view)</a>
+  </nav>
+  <main>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <div class="aviso {{ categoria }}">{{ texto }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>
