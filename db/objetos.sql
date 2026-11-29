@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Objetos do banco: VIEW, PROCEDURE e TRIGGER
--- Ordem para criar tudo:  schema.sql -> seeds.sql -> objetos.sql
+-- Ordem para criar tudo:  schema.sql -> triggers_procedures_views.sql -> seeds.sql -> objetos.sql
 -- =====================================================================
 
 

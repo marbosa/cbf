@@ -10,6 +10,7 @@ Pré-requisitos: PostgreSQL rodando e Python 3.10 ou mais novo.
 # 1. criar o banco (uma vez só), nesta ordem
 createdb futebol_cbf
 psql -d futebol_cbf -f ../db/schema.sql      # tabelas
+psql -d futebol_cbf -f ../db/triggers_procedures_views.sql   # trigger de validação do gol
 psql -d futebol_cbf -f ../db/seeds.sql       # dados
 psql -d futebol_cbf -f ../db/objetos.sql     # view, procedure e trigger
 
